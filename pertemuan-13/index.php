@@ -107,6 +107,19 @@ $listKontak = tampilKontak($koneksi);
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+    <div class="header-top">
+        <h1>Profil Mahasiswa</h1>
+        <p>Selamat datang di website profil saya.</p>
+    </div>
+    <nav>
+        <ul>
+            <li><a href="#beranda">Beranda</a></li>
+            <li><a href="#tentang">Tentang</a></li>
+            <li><a href="#kontak">Kontak</a></li>
+        </ul>
+    </nav>
+</header>
     <h1>Form Kontak</h1>
 
     <?php if ($pesanError): ?>

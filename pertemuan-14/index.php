@@ -13,7 +13,7 @@ $hasOldInput = !empty($oldInput);
 $blokirForm = $_SESSION["blokir_form"] ?? false;
 unset($_SESSION["form_errors"], $_SESSION["status_validasi"], $_SESSION["old_input"], $_SESSION["blokir_form"]);
 
-$dataLama = ["nama"=>"","email"=>"","semester"=>"","tanggal"=>"","jenis_pesan"=>"","minat"=>[],"prodi"=>"","pesan"=>""];
+$dataLama = ["nama"=>"","email"=>"","semester"=>"","tanggal"=>"","jenis_pesan"=>"","minat"=>[],"di"=>"","pesan"=>""];
 
 // ===== P14: Proses POST =====
 $aksiForm = "";
@@ -153,6 +153,19 @@ $listKontak = tampilKontak($koneksi);
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header>
+    <div class="header-top">
+        <h1>Profil Mahasiswa</h1>
+        <p>Selamat datang di website profil saya.</p>
+    </div>
+    <nav>
+        <ul>
+            <li><a href="#beranda">Beranda</a></li>
+            <li><a href="#tentang">Tentang</a></li>
+            <li><a href="#kontak">Kontak</a></li>
+        </ul>
+    </nav>
+</header>
     <h1>Form Kontak</h1>
 
     <?php if (count($errors) > 0): ?>

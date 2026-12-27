@@ -76,3 +76,36 @@ td {
     padding: 10px 12px;
     border-bottom: 1px solid #e9d5ff;
 }
+header {
+    background-color: #1e5aa8;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+header h1 {
+    color: white;
+    margin: 0;
+}
+nav ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+footer {
+    background-color: #333;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-top: 30px;
+}
+footer p {
+    color: white;
+    margin: 0;
+}
