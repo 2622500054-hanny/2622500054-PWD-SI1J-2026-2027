@@ -70,7 +70,8 @@ footer {
     background: #8a9bb5; color: white; text-align: center;
     padding: 12px; font-size: 13px; margin-top: 40px;
 }
-</style>
+img { width: 200px; height: auto; border-radius: 12px; }</style>
+
 </head>
 <body>
     <?php

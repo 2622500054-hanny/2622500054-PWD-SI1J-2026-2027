@@ -99,3 +99,24 @@ nav a {
   margin: 20px;
   border-radius: 12px;
 }
+header {
+  background: #2563eb;
+  color: white;
+  text-align: center;
+  padding: 24px;
+}
+header a {
+  color: white;
+  margin: 0 10px;
+}
+.profil {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.foto {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+}
