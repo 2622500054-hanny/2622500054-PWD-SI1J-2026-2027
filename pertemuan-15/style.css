@@ -118,3 +118,28 @@ td {
 .aksi-data .btn-delete:hover {
     background-color: #b91c1c;
 }
+.aksi-data {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.aksi-data form {
+    margin: 0;
+}
+.btn-edit {
+    background-color: #f59e0b;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 14px;
+}
+.btn-delete {
+    background-color: #dc2626;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
