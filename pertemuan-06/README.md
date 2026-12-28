@@ -18,7 +18,7 @@ Mata Kuliah: Pemrograman Web Dasar
 
 ## Cara menjalankan
 1. Buka Laragon, klik Start All
-2. Buka Chrome, ketik: localhost/pwd/2622500054-PWD-SI1J-2026-2027/pertemuan-06/
+2. Buka Chrome, ketik: localhost/2622500054-PWD-SI1J-2026-2027-main/pertemuan-06/
 3. Halaman tampil tanpa error
 
 ## Hasil pengujian
