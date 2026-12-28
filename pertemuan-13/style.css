@@ -55,3 +55,47 @@ th, td {
 }
 
 th { background: #6c7ce0; color: white; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #2563eb;
+  color: white;
+  padding: 15px 25px;
+}
+header h1 { margin: 0; font-size: 22px; }
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 15px;
+  font-weight: bold;
+}
+.profil {
+  display: flex;
+  gap: 25px;
+  align-items: center;
+  background: white;
+  padding: 25px;
+  margin: 20px;
+  border-radius: 12px;
+}
+.foto {
+  width: 140px;
+  height: 140px;
+  min-width: 140px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  font-weight: bold;
+  object-fit: cover;
+}
+.tentang {
+  background: white;
+  padding: 25px;
+  margin: 20px;
+  border-radius: 12px;
+}

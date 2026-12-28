@@ -73,6 +73,61 @@ footer {
 </style>
 </head>
 <body>
+    <?php
+$nama = "Hanny Arfa";
+$nim = "2622500054";
+$prodi = "Sistem Informasi";
+$semester = 1;
+$sisa = 8 - $semester;
+$ipk = 3.7;
+$status = "Aktif";
+?>
+<header>
+  <h1>Profil Mahasiswa</h1>
+  <nav>
+    <a href="#beranda">Beranda</a>
+    <a href="#tentang">Tentang</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+</header>
+
+<section id="beranda" class="profil">
+  <img src="img/foto_profil.jpeg" alt="Foto Profil" class="foto">
+  <div>
+    <h2>Selamat Datang</h2>
+    <p>Halo, saya <?= $nama ?>. Saya sedang mempelajari mata kuliah Pemrograman Web Dasar pada tahun akademik 2026/2027.</p>
+  </div>
+</section>
+
+<section id="tentang" class="tentang">
+  <h2>Tentang Saya</h2>
+  <h3>Profil Singkat</h3>
+  <ul>
+    <li>Nama: <?= $nama ?></li>
+    <li>NIM: <?= $nim ?></li>
+    <li>Program Studi: <?= $prodi ?></li>
+    <li>Status Mahasiswa: <?= $status ?></li>
+    <li>Semester: <?= $semester ?></li>
+    <li>Sisa Semester: <?= $sisa ?></li>
+    <li>IPK: <?= number_format($ipk, 2, ',', '.') ?></li>
+  </ul>
+
+  <h3>Target Belajar</h3>
+  <ol>
+  <?php for ($i = 1; $i <= 5; $i++) { ?>
+    <li>Target belajar ke-<?= $i ?></li>
+  <?php } ?>
+  </ol>
+
+  <h3>Teknologi Web yang Dipelajari</h3>
+  <ul>
+    <li>HTML</li>
+    <li>CSS</li>
+    <li>JavaScript</li>
+    <li>PHP</li>
+    <li>MySQL</li>
+  </ul>
+</section>
 <div class="wrap">
 
 <h1>Kontak</h1>
