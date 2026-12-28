@@ -1,195 +1,150 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-session_start();
 require "koneksi.php";
-require "fungsi.php";
 
-// Ambil pesan flash
-$pesanError = $_SESSION['error'] ?? '';
-$pesanSukses = $_SESSION['sukses'] ?? '';
-unset($_SESSION['error'], $_SESSION['sukses']);
-
-// Data lama kalau gagal isi form
-$dataLama = $_SESSION['data_lama'] ?? [
-    "nama" => "",
-    "email" => "",
-    "jenis_pesan" => "",
-    "pesan" => ""
-];
-unset($_SESSION['data_lama']);
-
-// ===== P13: Menerima dan memvalidasi ID record melalui GET =====
-$pesanEdit = "";
-$dataEdit = null;
-if (isset($_GET["id"])) {
-    $idInput = is_string($_GET["id"]) ? trim($_GET["id"]) : "";
-
-    // P13: Validasi ID sebagai bilangan bulat positif
-    $idValid = filter_var($idInput, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
-
-    if ($idValid === false) {
-        $pesanEdit = "ID data tidak valid.";
-    } else {
-        // P13: Mengambil satu record berdasarkan ID (Prepared Statement)
-        $sqlEdit = "SELECT * FROM tbl_kontak_2622500054 WHERE id = ?";
-        $stmtEdit = mysqli_prepare($koneksi, $sqlEdit);
-
-        if (!$stmtEdit) {
-            $pesanEdit = "Kueri pengambilan data gagal disiapkan.";
-        } else {
-            mysqli_stmt_bind_param($stmtEdit, "i", $idValid);
-
-            if (!mysqli_stmt_execute($stmtEdit)) {
-                $pesanEdit = "Kueri pengambilan data gagal dijalankan.";
-            } else {
-                $hasilEdit = mysqli_stmt_get_result($stmtEdit);
-                if ($hasilEdit === false) {
-                    $pesanEdit = "Hasil pengambilan data gagal dibaca.";
-                } else {
-                    $dataEdit = mysqli_fetch_assoc($hasilEdit);
-                    if ($dataEdit === null) {
-                        $pesanEdit = "Data dengan ID tersebut tidak ditemukan.";
-                    } else {
-                        $pesanEdit = "Data berhasil ditemukan.";
-                    }
-                    mysqli_free_result($hasilEdit);
-                }
-            }
-            mysqli_stmt_close($stmtEdit);
-        }
-    }
+$edit = null;
+if (isset($_GET['edit'])) {
+    $id = (int) $_GET['edit'];
+    $q = mysqli_query($koneksi, "SELECT * FROM tbl_kontak_2622500054 WHERE id = $id");
+    $edit = mysqli_fetch_assoc($q);
 }
 
-// ===== P13: Menentukan mode formulir dan sumber nilai =====
-$modeEdit = isset($_GET["id"]);
-$recordDitemukan = ($dataEdit !== null);
-$nilaiForm = $recordDitemukan ? $dataEdit : $dataLama;
-$nilaiForm["jenis_pesan"] = ucfirst(strtolower($nilaiForm["jenis_pesan"] ?? ""));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama = mysqli_real_escape_string($koneksi, $_POST['nama']);
+    $email = mysqli_real_escape_string($koneksi, $_POST['email']);
+    $semester = (int) $_POST['semester'];
+    $tanggal = mysqli_real_escape_string($koneksi, $_POST['tanggal']);
+    $jenis = mysqli_real_escape_string($koneksi, $_POST['jenis_pesan'] ?? '');
+    $minat = mysqli_real_escape_string($koneksi, implode(", ", $_POST['minat'] ?? []));
+    $prodi = mysqli_real_escape_string($koneksi, $_POST['prodi']);
+    $pesan = mysqli_real_escape_string($koneksi, $_POST['pesan']);
 
-
-// Kalau form dikirim (hanya mode tambah, mode edit dicegah di HTML)
-if (isPost()) {
-    $data = [
-        "nama" => bersihkan($_POST['nama'] ?? ''),
-        "email" => bersihkan($_POST['email'] ?? ''),
-        "jenis_pesan" => bersihkan($_POST['jenis_pesan'] ?? ''),
-        "pesan" => bersihkan($_POST['pesan'] ?? '')
-    ];
-
-    $errors = validasiKontak($data);
-
-    if (!empty($errors)) {
-        $_SESSION['error'] = implode("<br>", $errors);
-        $_SESSION['data_lama'] = $data;
-        header("Location: index.php");
-        exit;
-    }
-
-    if (simpanKontak($koneksi, $data)) {
-        $_SESSION['sukses'] = "Pesan berhasil disimpan!";
+    if (!empty($_POST['id'])) {
+        $id = (int) $_POST['id'];
+        mysqli_query($koneksi, "UPDATE tbl_kontak_2622500054 SET
+            nama='$nama', email='$email', semester=$semester,
+            tanggal='$tanggal', jenis_pesan='$jenis', minat='$minat',
+            prodi='$prodi', pesan='$pesan' WHERE id=$id");
     } else {
-        $_SESSION['error'] = "Gagal menyimpan pesan!";
-        $_SESSION['data_lama'] = $data;
+        mysqli_query($koneksi, "INSERT INTO tbl_kontak_2622500054
+            (nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+            VALUES ('$nama','$email',$semester,'$tanggal','$jenis','$minat','$prodi','$pesan')");
     }
     header("Location: index.php");
     exit;
 }
 
-$listKontak = tampilKontak($koneksi);
+$data = mysqli_query($koneksi, "SELECT * FROM tbl_kontak_2622500054 ORDER BY id ASC");
+$minatEdit = $edit ? array_map('trim', explode(",", $edit['minat'])) : [];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pertemuan 13 - Form Kontak</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<title>Kontak</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; margin: 0; background: #fff; color: #444; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 25px; }
+h1 { font-size: 20px; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+h2 { font-size: 16px; margin-top: 30px; }
+form { border-left: 2px solid #8a9bb5; padding-left: 25px; max-width: 700px; }
+label.judul { display: block; font-weight: bold; font-size: 13px; margin: 16px 0 6px; }
+input[type=text], input[type=email], input[type=number],
+input[type=date], select, textarea {
+    width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 3px;
+}
+textarea { min-height: 80px; }
+button, .btn {
+    background: #8a9bb5; color: white; border: none; padding: 8px 22px;
+    border-radius: 3px; cursor: pointer; text-decoration: none;
+    display: inline-block; font-size: 13px; margin-top: 18px;
+}
+.kartu-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px; margin-top: 15px;
+}
+.kartu { border: 1px solid #e3e3e3; padding: 18px; font-size: 13px; line-height: 1.7; }
+.kartu .btn { margin: 8px 0; padding: 5px 16px; }
+footer {
+    background: #8a9bb5; color: white; text-align: center;
+    padding: 12px; font-size: 13px; margin-top: 40px;
+}
+</style>
 </head>
 <body>
-<header>
-    <div class="header-top">
-        <h1>Profil Mahasiswa</h1>
-        <p>Selamat datang di website profil saya.</p>
+<div class="wrap">
+
+<h1>Kontak</h1>
+<p style="font-size:13px">Kunjungi <a href="#">profil GitHub saya</a></p>
+
+<h2><?= $edit ? "Formulir Edit Data Kontak" : "Formulir Kontak" ?></h2>
+
+<form method="post">
+    <input type="hidden" name="id" value="<?= $edit['id'] ?? '' ?>">
+
+    <label class="judul">Nama Lengkap</label>
+    <input type="text" name="nama" placeholder="Masukkan nama lengkap" required
+           value="<?= htmlspecialchars($edit['nama'] ?? '') ?>">
+
+    <label class="judul">Email</label>
+    <input type="email" name="email" placeholder="nama@email.com" required
+           value="<?= htmlspecialchars($edit['email'] ?? '') ?>">
+
+    <label class="judul">Semester</label>
+    <input type="number" name="semester" min="1" max="8" required
+           value="<?= $edit['semester'] ?? '' ?>">
+
+    <label class="judul">Tanggal Kunjungan</label>
+    <input type="date" name="tanggal" required value="<?= $edit['tanggal'] ?? '' ?>">
+
+    <label class="judul">Jenis Pesan</label>
+    <label><input type="radio" name="jenis_pesan" value="pertanyaan"
+        <?= ($edit && $edit['jenis_pesan'] == 'pertanyaan') ? 'checked' : '' ?>> Pertanyaan</label>
+    <label><input type="radio" name="jenis_pesan" value="saran"
+        <?= ($edit && $edit['jenis_pesan'] == 'saran') ? 'checked' : '' ?>> Saran</label>
+
+    <label class="judul">Topik yang Diminati</label>
+    <label><input type="checkbox" name="minat[]" value="HTML"
+        <?= in_array('HTML', $minatEdit) ? 'checked' : '' ?>> HTML</label>
+    <label><input type="checkbox" name="minat[]" value="CSS"
+        <?= in_array('CSS', $minatEdit) ? 'checked' : '' ?>> CSS</label>
+
+    <label class="judul">Program Studi</label>
+    <select name="prodi" required>
+        <option value="">-- Pilih Program Studi --</option>
+        <option value="SI" <?= ($edit && $edit['prodi'] == 'SI') ? 'selected' : '' ?>>SI</option>
+        <option value="TI" <?= ($edit && $edit['prodi'] == 'TI') ? 'selected' : '' ?>>TI</option>
+    </select>
+
+    <label class="judul">Pesan</label>
+    <textarea name="pesan" placeholder="Tulis pesan Anda" required><?= htmlspecialchars($edit['pesan'] ?? '') ?></textarea>
+
+    <br>
+    <button type="submit">Kirim</button>
+    <a class="btn" href="index.php">Batal</a>
+</form>
+
+<h2>Data Kontak dari Basis Data</h2>
+
+<div class="kartu-wrap">
+<?php while ($row = mysqli_fetch_assoc($data)): ?>
+    <div class="kartu">
+        <b>ID: <?= $row['id'] ?></b><br>
+        <a class="btn" href="index.php?edit=<?= $row['id'] ?>">Edit</a><br>
+        Nama: <?= htmlspecialchars($row['nama']) ?><br>
+        Email: <?= htmlspecialchars($row['email']) ?><br>
+        Semester: <?= $row['semester'] ?><br>
+        Tanggal Kunjungan: <?= $row['tanggal'] ?><br>
+        Jenis Pesan: <?= htmlspecialchars($row['jenis_pesan']) ?><br>
+        Topik yang Diminati: <?= htmlspecialchars($row['minat']) ?><br>
+        Program Studi: <?= htmlspecialchars($row['prodi']) ?><br><br>
+        Pesan: <?= htmlspecialchars($row['pesan']) ?>
     </div>
-    <nav>
-        <ul>
-            <li><a href="#beranda">Beranda</a></li>
-            <li><a href="#tentang">Tentang</a></li>
-            <li><a href="#kontak">Kontak</a></li>
-        </ul>
-    </nav>
-</header>
-    <h1>Form Kontak</h1>
+<?php endwhile; ?>
+</div>
 
-    <?php if ($pesanError): ?>
-        <p style="color:red; background:#ffe0e0; padding:10px;"><?= $pesanError ?></p>
-    <?php endif; ?>
-
-    <?php if ($pesanSukses): ?>
-        <p style="color:green; background:#d9ffd9; padding:10px;"><?= $pesanSukses ?></p>
-    <?php endif; ?>
-
-    <?php if (isset($_GET["id"])): ?>
-        <p style="background:#fff3cd; padding:10px;"><?= bersihkan($pesanEdit); ?></p>
-    <?php endif; ?>
-
-    <!-- P13: id="contact" biar link Edit loncat ke sini -->
-    <form id="contact" method="POST" action="index.php" <?= $modeEdit ? 'onsubmit="return false;"' : '' ?>>
-        <p>
-            <label>Nama:</label><br>
-            <input type="text" name="nama" value="<?= htmlspecialchars($nilaiForm['nama'] ?? '') ?>" required>
-        </p>
-        <p>
-            <label>Email:</label><br>
-            <input type="email" name="email" value="<?= htmlspecialchars($nilaiForm['email'] ?? '') ?>" required>
-        </p>
-        <p>
-            <label>Jenis Pesan:</label><br>
-            <select name="jenis_pesan" required>
-                <option value="">-- Pilih --</option>
-                <option value="Saran" <?= ($nilaiForm['jenis_pesan'] ?? '') == 'Saran' ? 'selected' : '' ?>>Saran</option>
-                <option value="Kritik" <?= ($nilaiForm['jenis_pesan'] ?? '') == 'Kritik' ? 'selected' : '' ?>>Kritik</option>
-                <option value="Pertanyaan" <?= ($nilaiForm['jenis_pesan'] ?? '') == 'Pertanyaan' ? 'selected' : '' ?>>Pertanyaan</option>
-            </select>
-        </p>
-        <p>
-            <label>Pesan:</label><br>
-            <textarea name="pesan" required><?= htmlspecialchars($nilaiForm['pesan'] ?? '') ?></textarea>
-        </p>
-        <?php if ($modeEdit): ?>
-            <p>Formulir edit sedang dalam tahap penyajian data. Penyimpanan perubahan akan diterapkan pada P14.</p>
-        <?php else: ?>
-            <button type="submit">Kirim</button>
-        <?php endif; ?>
-    </form>
-
-    <hr>
-    <h2>Daftar Kontak</h2>
-    <table border="1" cellpadding="8" cellspacing="0">
-        <tr>
-            <th>ID</th>
-            <th>Nama</th>
-            <th>Email</th>
-            <th>Jenis Pesan</th>
-            <th>Pesan</th>
-            <th>Aksi</th>
-        </tr>
-        <?php if (!empty($listKontak)): ?>
-            <?php foreach ($listKontak as $row): ?>
-            <tr>
-                <td><?= htmlspecialchars($row['id']) ?></td>
-                <td><?= htmlspecialchars($row['nama']) ?></td>
-                <td><?= htmlspecialchars($row['email']) ?></td>
-                <td><?= htmlspecialchars($row['jenis_pesan']) ?></td>
-                <td><?= htmlspecialchars($row['pesan']) ?></td>
-                <!-- P13: Tautan Edit -->
-                <td><a href="index.php?id=<?= htmlspecialchars($row['id']); ?>#contact">Edit</a></td>
-            </tr>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <tr><td colspan="6">Belum ada data</td></tr>
-        <?php endif; ?>
-    </table>
+</div>
+<footer>&copy; 2026 Cantika Putri [0344300002]</footer>
 </body>
 </html>
