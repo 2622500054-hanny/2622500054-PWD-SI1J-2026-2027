@@ -145,6 +145,6 @@ footer {
 </div>
 
 </div>
-<footer>&copy; 2026 Cantika Putri [0344300002]</footer>
+<footer>&copy; 2026 HANNY ARFA [2622500054]</footer>
 </body>
 </html>
