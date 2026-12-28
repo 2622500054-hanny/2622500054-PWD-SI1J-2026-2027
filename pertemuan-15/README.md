@@ -16,3 +16,5 @@
 - Edit + Simpan Perubahan : muncul "Perubahan berhasil disimpan."
 - Data di tabel bawah ikut berubah sesuai editan
 - Validasi gagal : muncul list error merah, form tidak ke-reset, data lama tidak berubah
+- Tombol Edit (oranye) dan Delete (merah) tampil sejajar di setiap kartu data.
+- Styling tombol ditulis di dalam tag <style> pada index.php.
